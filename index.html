@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Net</title>
+<style>
+:root{--paper:#e6ede0;--card:#f5f8f0;--ink:#12332a;--muted:#587066;--line:#c3d0bd;--gold:#b58a2b;--deep:#12332a;--bad:#a3281d;--ok:#1d6b3f}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper) repeating-linear-gradient(135deg,transparent 0 9px,rgba(18,51,42,.035) 9px 10px)}
+[hidden]{display:none!important}
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 60px}
+h1,h2,.fig{font-family:Georgia,"Times New Roman",serif}
+h1{font-size:34px;margin:6px 0 2px}
+h2{font-size:19px;margin:0 0 12px}
+.sub,.hint{color:var(--muted)}
+.hint{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:20px;box-shadow:0 0 0 4px var(--card),0 0 0 5px var(--line)}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+button{font:inherit;font-weight:600;padding:9px 16px;border:0;border-radius:3px;background:var(--deep);color:#f5f8f0;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:5px 10px;font-weight:500;font-size:13px}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:6px;margin:14px 0 2px}
+.tabs button{flex:1;background:transparent;color:var(--muted);border:1px solid var(--line)}
+.tabs button.on{background:var(--deep);color:#f5f8f0;border-color:var(--deep)}
+.err{color:var(--bad);min-height:1.4em;margin-top:10px}
+.go{width:100%;margin-top:14px}
+pre{background:#fff;border:1px solid var(--line);padding:10px;overflow:auto;font-size:12px;margin:8px 0}
+details{margin-top:16px}summary{cursor:pointer;font-weight:600}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+header .sp{flex:1}
+.tag{font-size:12px;font-weight:700;border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:1px 9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.bal{background:var(--deep);color:#f5f8f0;border-color:var(--gold)}
+.bal .fig{font-size:44px;color:#e8c46a;line-height:1.1;margin:4px 0}
+.bal .hint{color:#a9c1b4}
+.full{grid-column:1/-1}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row small{display:block;color:var(--muted)}
+.amt{font-family:Georgia,serif;font-weight:700;white-space:nowrap}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.list{max-height:340px;overflow-y:auto}
+.vault{border-left:5px solid var(--gold)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.acts{display:flex;gap:5px;flex-wrap:wrap}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:0 0 14px}
+.bar>div{flex:1;min-width:160px}
+.bar label{margin-top:0}
+.banner{background:#f6e3df;border:1px solid var(--bad);color:var(--bad);padding:8px 12px;border-radius:3px;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 16px;border-radius:3px;max-width:90vw}
+#toast.bad{background:var(--bad)}
+.clock{position:relative;border:1px solid var(--line);background:var(--card);border-radius:3px;padding:5px 12px;overflow:hidden;font-weight:600;font-size:13px}
+.clock span{position:relative}
+.clock i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(181,138,43,.3);transition:width 1s linear}
+.con{border:1px solid var(--line);border-radius:3px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.con .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.st{font-size:12px;font-weight:700;color:var(--gold);margin-left:8px}
+.link{font-weight:600;color:var(--ink);font-size:14px}
+</style>
+</head>
+<body>
+<main id="auth" class="wrap" style="max-width:460px">
+  <h1>The Net</h1>
+  <p class="sub">The network that runs the cycle clock and contracts. Sign in with your Paper Bank account.</p>
+  <div class="card">
+    <label for="db">Firebase Realtime Database URL</label>
+    <input id="db" placeholder="https://your-project-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false">
+    <label for="un">Username</label><input id="un" autocomplete="username" maxlength="20">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="go" id="goBtn">Sign in</button>
+    <div class="err" id="authErr" role="alert"></div>
+  </div>
+  <p class="hint">No account yet? Create one in <a href="paper-bank.html">Paper Bank</a> first.</p>
+</main>
+<main id="app" class="wrap" hidden>
+  <header>
+    <h1 style="margin:0">The Net</h1><span class="tag" id="role" hidden>CEO</span>
+    <span class="sp"></span><div class="clock" title="One cycle is 30 minutes"><span id="cyc">Clock not started</span><i id="cbar"></i></div>
+    <strong id="who"></strong><a class="link" id="bankLink" href="paper-bank.html">Paper Bank</a><button class="ghost" id="out">Sign out</button>
+  </header>
+  <div class="grid">
+    <section class="card bal"><div class="hint">Your balance</div><div class="fig" id="bal">$0.00</div><div class="hint" id="meta"></div></section>
+    <section class="card vault" id="vault" hidden><h2>Network control</h2><p class="hint">Start the shared 30-minute cycle clock. Restarting it sets the cycle count back to 1.</p><button id="clockBtn">Start clock</button></section>
+    <section class="card full"><h2>Contracts</h2>
+      <div class="bar">
+        <div><label for="cWith">With</label><select id="cWith"></select></div>
+        <div><label for="cTitle">What is it for?</label><input id="cTitle" maxlength="60" autocomplete="off"></div>
+        <div><label for="cAmt">Amount</label><input id="cAmt" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+      </div>
+      <div class="bar">
+        <div><label for="cPay">Who pays</label><select id="cPay"><option value="me">I pay them</option><option value="them">They pay me</option></select></div>
+        <div><label for="cKind">Type</label><select id="cKind"><option value="escrow">One payment held in escrow</option><option value="cycle">Paid every cycle</option></select></div>
+        <div id="cNw"><label for="cN">Number of cycles</label><input id="cN" inputmode="numeric" value="4"></div>
+        <button id="cGo">Propose contract</button>
+      </div>
+      <p class="hint">Escrow: the Net holds the payer's money until the payer releases it or the payee refunds it. Every cycle: the payment happens automatically once per 30-minute cycle.</p>
+      <div class="list" id="cons"></div>
+    </section>
+    
+  </div>
+</main>
+<div id="toast" hidden></div>
+<script>
+const $=s=>document.querySelector(s);
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let base='',me='',adminName=null,timer=null,mode='in',last={};
+const fmt=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const cents=s=>{const n=Math.round(parseFloat(String(s||'').replace(/[$,]/g,''))*100);return Number.isFinite(n)&&n>=0?n:null};
+const when=t=>t?new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+let tt;function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+
+async function api(p,method,body,q){
+  const r=await fetch(`${base}/${p}.json${q||''}`,{method:method||'GET',body:body===undefined?undefined:JSON.stringify(body)});
+  if(r.status===401||r.status===403)throw new Error('The database refused that. Check the rules under "Set up Firebase".');
+  if(!r.ok)throw new Error('Database error '+r.status+'. Check the URL.');
+  return r.json();
+}
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+async function hashPw(pw,salt){
+  const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(salt),iterations:100000,hash:'SHA-256'},k,256));
+}
+const TS={'.sv':'timestamp'},inc=n=>({'.sv':{increment:n}});
+const kid=()=>String(Date.now()).padStart(15,'0')+Math.random().toString(36).slice(2,6);
+const rec=o=>({type:o.type,from:o.from||null,to:o.to||null,amt:o.amt,note:o.note||'',ts:TS});
+
+// one atomic write per money movement: balances, both histories and the ledger together
+function addMove(u,o,k){
+  const r=rec(o);
+  if(['transfer','remove','hold'].includes(o.type))u[`accounts/${o.from}/balance`]=inc(-o.amt);
+  if(['transfer','issue','release'].includes(o.type))u[`accounts/${o.to}/balance`]=inc(o.amt);
+  if(o.type==='set')u[`accounts/${o.to}/balance`]=o.amt;
+  for(const w of new Set([o.from,o.to]))if(w)u[`history/${w}/${k}`]=r;
+  u[`ledger/${k}`]=r;
+}
+const move=o=>{const u={};addMove(u,o,kid());return api('','PATCH',u)};
+
+// ---------- cycle clock (30 minutes, shared by everyone) ----------
+const LEN=30*60000;let off=0,clk=null;
+async function syncClock(){const k='meta/ping/'+me;await api(k,'PUT',TS);off=(await api(k))-Date.now()}
+const cyc=()=>clk?Math.floor((Date.now()+off-clk)/LEN)+1:0;
+function tick(){
+  const e=$('#cyc');if(!clk){e.textContent='Clock not started';$('#cbar').style.width='0';return}
+  const el=(Date.now()+off-clk)%LEN,left=Math.ceil((LEN-el)/1000);
+  e.textContent=`Cycle ${cyc()} · ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left`;$('#cbar').style.width=(el/LEN*100)+'%';
+}
+setInterval(tick,1000);
+$('#clockBtn').onclick=()=>guard(async()=>{if(clk&&!confirm('Restart the clock at cycle 1?'))return;await api('meta/clock/start','PUT',Date.now()+off);toast('Clock started')});
+
+// ---------- contracts ----------
+const SL={proposed:'Waiting for a reply',active:'Active',done:'Complete',declined:'Declined',withdrawn:'Withdrawn',refunded:'Refunded',ended:'Ended early',defaulted:'Ended: a payment was missed'};
+$('#cNw').hidden=true;$('#cKind').onchange=()=>$('#cNw').hidden=$('#cKind').value!=='cycle';
+$('#cGo').onclick=()=>guard(async()=>{
+  const w=$('#cWith').value,t=$('#cTitle').value.trim(),a=cents($('#cAmt').value),kind=$('#cKind').value,n=Math.floor(+$('#cN').value),mine=$('#cPay').value==='me';
+  if(!w)throw new Error('Pick who the contract is with.');
+  if(!t)throw new Error('Say what the contract is for.');
+  if(!a)throw new Error('Enter an amount above zero.');
+  if(kind==='cycle'&&!(n>=1&&n<=100))throw new Error('Use 1 to 100 cycles.');
+  await api('contracts/'+kid(),'PUT',{title:t,a:me,b:w,payer:mine?me:w,payee:mine?w:me,amt:a,kind,n:kind==='cycle'?n:1,status:'proposed',ts:TS});
+  $('#cTitle').value=$('#cAmt').value='';toast('Contract sent to '+w);
+});
+function drawCons(cons){
+  const key=JSON.stringify(cons)+cyc();if(last.c===key)return;last.c=key;
+  const adm=adminName===me,mine=Object.entries(cons).filter(([,k])=>k.a===me||k.b===me||adm).sort((x,y)=>x[0]<y[0]?1:-1);
+  const out=mine.map(([id,k])=>{
+    const d=h('div','con'),pp=`${k.payer} pays ${k.payee} ${fmt(k.amt)}`;
+    const terms=k.kind==='escrow'?pp+', held in escrow'+(k.status==='active'?` (${fmt(k.held||0)} held now)`:''):`${pp} every cycle, ${k.paid||0} of ${k.n} paid`;
+    d.append(h('strong',0,k.title),h('span','st',SL[k.status]||k.status),h('div','hint',terms+(adm?` · between ${k.a} and ${k.b}`:'')));
+    const a=h('div','acts'),b=(t,f,x)=>{const e=h('button','ghost'+(x?' danger':''),t);e.onclick=()=>guard(()=>cAct(id,k,f));a.append(e)};
+    if(k.status==='proposed'){if(k.b===me){b('Accept','accept');b('Decline','declined',1)}else if(k.a===me)b('Withdraw','withdrawn',1)}
+    if(k.status==='active'&&k.kind==='escrow'){if(k.payer===me||adm)b('Release payment','release');if(k.payee===me||adm)b('Refund payer','refund',1)}
+    if(k.status==='active'&&k.kind==='cycle'&&(k.a===me||k.b===me||adm))b('End contract','ended',1);
+    if(a.children.length)d.append(a);return d;
+  });
+  $('#cons').replaceChildren(...(out.length?out:[h('p','hint','No contracts yet.')]));
+}
+async function cAct(id,k,act){
+  const cur=await api('contracts/'+id);if(!cur||cur.status!==k.status)throw new Error('This contract just changed. Try again.');
+  if(act==='accept'){
+    if(k.kind==='cycle'){if(!cyc())throw new Error('The admin has not started the clock yet.');return api('contracts/'+id,'PATCH',{status:'active',start:cyc(),paid:0})}
+    if(((await api(`accounts/${k.payer}/balance`))||0)<k.amt)throw new Error(`${k.payer} needs ${fmt(k.amt)} to fund this contract.`);
+    const u={};addMove(u,{type:'hold',from:k.payer,amt:k.amt,note:k.title},kid());
+    u[`contracts/${id}/status`]='active';u[`contracts/${id}/held`]=k.amt;return api('','PATCH',u);
+  }
+  if(act==='release'||act==='refund'){
+    const u={};addMove(u,{type:'release',to:act==='release'?k.payee:k.payer,amt:k.held,note:(act==='refund'?'Refund: ':'')+k.title},kid());
+    u[`contracts/${id}/status`]=act==='release'?'done':'refunded';u[`contracts/${id}/held`]=0;return api('','PATCH',u);
+  }
+  return api('contracts/'+id,'PATCH',{status:act});
+}
+// pays each due cycle once: the first client to write settled/<contract>/<n> wins the claim
+async function settle(cons){
+  const c=cyc();if(!c)return;
+  for(const [id,k] of Object.entries(cons)){
+    if(k.status!=='active'||k.kind!=='cycle'||!(k.a===me||k.b===me||adminName===me))continue;
+    const n=(k.paid||0)+1;if(c<k.start+n)continue;
+    try{await api(`settled/${id}/${n}`,'PUT',me)}catch(e){continue}
+    const u={};
+    if(((await api(`accounts/${k.payer}/balance`))||0)>=k.amt){
+      addMove(u,{type:'transfer',from:k.payer,to:k.payee,amt:k.amt,note:k.title},kid());
+      u[`contracts/${id}/paid`]=n;if(n>=k.n)u[`contracts/${id}/status`]='done';
+    }else u[`contracts/${id}/status`]='defaulted';
+    await api('','PATCH',u);last.c=null;
+  }
+}
+
+
+const hp=new URLSearchParams(location.hash.slice(1));
+base=hp.get('db')||ls.get('pb_db')||'';
+$('#db').value=base;$('#un').value=hp.get('u')||ls.get('pb_user')||'';
+['db','un','pw'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')$('#goBtn').click()}));
+$('#goBtn').onclick=async()=>{
+  const err=$('#authErr');err.textContent='';
+  const url=$('#db').value.trim().replace(/\/+$/,''),u=$('#un').value.trim().toLowerCase(),pw=$('#pw').value;
+  if(!/^https:\/\/[^\s/]+\.[^\s]*$/.test(url))return err.textContent='Enter the full https:// Firebase Realtime Database URL.';
+  if(!u||!pw)return err.textContent='Enter your username and password.';
+  if(!(window.crypto&&crypto.subtle))return err.textContent='Open this page from a file on your computer or an https site.';
+  $('#goBtn').disabled=true;base=url;
+  try{
+    const ex=await api('auth/'+u);
+    if(!ex)throw new Error('No account with that name. Create it in Paper Bank first.');
+    if(await hashPw(pw,ex.salt)!==ex.hash)throw new Error('Wrong password.');
+    ls.set('pb_db',base);ls.set('pb_user',u);$('#pw').value='';enter(u);
+  }catch(e){err.textContent=e instanceof TypeError?'Could not reach that database. Check the URL and your connection.':e.message}
+  $('#goBtn').disabled=false;
+};
+async function enter(u){
+  me=u;last={};$('#auth').hidden=true;$('#app').hidden=false;$('#who').textContent=u;
+  $('#bankLink').href='paper-bank.html#db='+encodeURIComponent(base)+'&u='+encodeURIComponent(u);
+  try{await syncClock()}catch(e){}await refresh();clearInterval(timer);timer=setInterval(refresh,3000);
+}
+$('#out').onclick=()=>{clearInterval(timer);me='';$('#app').hidden=true;$('#auth').hidden=false};
+async function guard(f){try{await f();last={};await refresh()}catch(e){toast(e.message,1)}}
+async function refresh(){
+  if(!me)return;
+  try{
+    const [bal,meta,names]=await Promise.all([api(`accounts/${me}/balance`),api('meta'),api('accounts','GET',undefined,'?shallow=true')]);
+    if(!names||!names[me]){toast('This account was removed.',1);return $('#out').click()}
+    adminName=meta&&meta.admin;const ceo=adminName===me;
+    clk=meta&&meta.clock?meta.clock.start:null;tick();
+    $('#bal').textContent=fmt(bal||0);$('#meta').textContent=ceo?'You are the CEO of the Net.':'';
+    $('#role').hidden=!ceo;$('#vault').hidden=!ceo;$('#clockBtn').textContent=clk?'Restart clock':'Start clock';
+    const wl=Object.keys(names).filter(n=>n!==me).sort();
+    if(last.w!==wl.join()){last.w=wl.join();const sl=$('#cWith'),v=sl.value;sl.replaceChildren(...wl.map(n=>{const o=h('option',0,n);o.value=n;return o}));sl.value=v}
+    const cons=(await api('contracts'))||{};await settle(cons);drawCons(cons);
+  }catch(e){if(!(e instanceof TypeError))toast(e.message,1)}
+}
+if(base&&$('#un').value&&ls.get('pb_user')===$('#un').value)api('auth/'+$('#un').value).then(a=>{if(a)enter($('#un').value)}).catch(()=>{});
+</script>
+</body>
+</html>
